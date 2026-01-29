@@ -1,0 +1,47 @@
+---
+# tasks file for roles/prelim-skills
+- name: Install UFW
+  apt:
+    name: ufw
+    state: present
+
+- name: Set Default Policy to Deny Incoming
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Allow SSH with Rate Limiting
+  ufw:
+    rule: limit
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ allowed_ports }}"
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+
+- name: Install Fail2Ban
+  apt:
+    name: fail2ban
+    state: present
+
+- name: Start and Enable Fail2Ban
+  systemd:
+    name: fail2ban
+    state: started
+
+- name: Configure Fail2Ban
+  copy:
+    src: roles/prelim-skills/files/jail.local
+    dest: /etc/fail2ban/jail.local
+
+- name: Stopping Fail2Ban
+  systemd:
+    name: fail2ban
+    state: stopped
+
+- name: Starting Fail2Ban
+  systemd:
+    name: fail2ban
+    state: started

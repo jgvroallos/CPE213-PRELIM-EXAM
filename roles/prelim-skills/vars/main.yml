@@ -1,0 +1,4 @@
+---
+# vars file for roles/prelim-skills
+allowed_ports:
+  - 22 # port seen with vulnerability
